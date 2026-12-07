@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "517355653998",
+    "project_id": "cs310-skincare",
+    "storage_bucket": "cs310-skincare.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:517355653998:android:c8c156891797fcd8f98f7f",
+        "android_client_info": {
+          "package_name": "com.example.skincare_routine"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBOq_ZKO0Wqmb1v7FdaJUNUd61uPkKNQb0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
