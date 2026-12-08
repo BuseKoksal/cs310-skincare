@@ -9,13 +9,24 @@ import 'screens/diary/add_diary_entry_screen.dart';
 import 'screens/main_shell.dart';
 import 'screens/skin_profile_screen.dart';
 import 'utils/app_theme.dart';
+import 'package:provider/provider.dart';
+import 'providers/product_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  runApp(const SkinSyncApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => ProductProvider()..loadProducts(),
+        ),
+      ],
+      child: const SkinSyncApp(),
+    ),
+  );
 }
 
 class SkinSyncApp extends StatelessWidget {
