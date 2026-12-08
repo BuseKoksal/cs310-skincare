@@ -11,6 +11,7 @@ import 'screens/skin_profile_screen.dart';
 import 'utils/app_theme.dart';
 import 'package:provider/provider.dart';
 import 'providers/product_provider.dart';
+import 'providers/skin_profile_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +23,9 @@ void main() async {
       providers: [
         ChangeNotifierProvider(
           create: (_) => ProductProvider()..loadProducts(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => SkinProfileProvider(),
         ),
       ],
       child: const SkinSyncApp(),
