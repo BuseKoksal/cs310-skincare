@@ -1,10 +1,14 @@
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/product.dart';
 import '../services/product_service.dart';
 
 class ProductProvider extends ChangeNotifier {
   final ProductService _productService = ProductService();
+
+  static const String _categoryKey = 'selected_category';
 
   List<Product> _products = [];
   bool _isLoading = false;
@@ -27,13 +31,14 @@ class ProductProvider extends ChangeNotifier {
     'Sunscreen',
   ];
 
-  // Load products from JSON
+  // Load products and saved category
   Future<void> loadProducts() async {
     _isLoading = true;
     _error = null;
     notifyListeners();
 
     try {
+      await _loadSavedCategory();
       _products = await _productService.loadProducts();
     } catch (e) {
       _error = 'Failed to load products.';
@@ -44,19 +49,45 @@ class ProductProvider extends ChangeNotifier {
     }
   }
 
+  // Restore category from SharedPreferences
+  Future<void> _loadSavedCategory() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      final savedCategory = prefs.getString(_categoryKey);
+
+      if (savedCategory != null &&
+          categories.contains(savedCategory)) {
+        _selectedCategory = savedCategory;
+      }
+    } catch (e) {
+      debugPrint('Category loading error: $e');
+    }
+  }
+
   // Update search query
   void setSearchQuery(String query) {
     _searchQuery = query;
     notifyListeners();
   }
 
-  // Update selected category
-  void setCategory(String category) {
+  // Update and save selected category
+  Future<void> setCategory(String category) async {
+    if (!categories.contains(category)) return;
+
     _selectedCategory = category;
     notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      await prefs.setString(_categoryKey, category);
+    } catch (e) {
+      debugPrint('Category saving error: $e');
+    }
   }
 
-  // Filter products by search and category
+  // Filter products
   List<Product> get filteredProducts {
     final query = _searchQuery.trim().toLowerCase();
 
