@@ -1,7 +1,8 @@
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../data/routine_data.dart';
+import '../providers/routine_provider.dart';
 import '../models/product.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_spacing.dart';
@@ -15,6 +16,86 @@ class ProductDetailScreen extends StatelessWidget {
     super.key,
     required this.product,
   });
+
+  // ADD PRODUCT TO FIRESTORE ROUTINE
+  Future<void> _addToRoutine(BuildContext context) async {
+    final bool? isMorning = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Add to Routine'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Choose which routine to add this product to.',
+              ),
+
+              const SizedBox(height: 16),
+
+              // MORNING ROUTINE
+              ListTile(
+                leading: const Icon(
+                  Icons.wb_sunny_outlined,
+                  color: AppColors.primary,
+                ),
+                title: const Text('Morning Routine'),
+                onTap: () {
+                  Navigator.pop(dialogContext, true);
+                },
+              ),
+
+              // EVENING ROUTINE
+              ListTile(
+                leading: const Icon(
+                  Icons.nightlight_outlined,
+                  color: AppColors.primary,
+                ),
+                title: const Text('Evening Routine'),
+                onTap: () {
+                  Navigator.pop(dialogContext, false);
+                },
+              ),
+            ],
+          ),
+
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('Cancel'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (isMorning == null || !context.mounted) return;
+
+    final provider = context.read<RoutineProvider>();
+
+    if (provider.isUpdating || provider.isLoading) return;
+
+    final added = await provider.addProduct(
+      product,
+      isMorning,
+    );
+
+    if (!context.mounted) return;
+
+    final routineName = isMorning ? 'morning' : 'evening';
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          added
+              ? '${product.name} added to your $routineName routine!'
+              : provider.error ?? 'Failed to add product.',
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +113,7 @@ class ProductDetailScreen extends StatelessWidget {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
+
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -130,19 +212,31 @@ class ProductDetailScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.xl),
 
               // ADD TO ROUTINE BUTTON
-              PrimaryButton(
-                label: 'Add to Routine',
-                icon: Icons.add,
-                onPressed: () {
-                  final added = RoutineData.addProduct(product, true);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        added
-                            ? '${product.name} added to your morning routine!'
-                            : '${product.name} is already in your routine',
+              Consumer<RoutineProvider>(
+                builder: (context, provider, child) {
+                  return Column(
+                    children: [
+                      PrimaryButton(
+                        label: provider.isUpdating
+                            ? 'Adding...'
+                            : 'Add to Routine',
+                        icon: Icons.add,
+                        onPressed: provider.isUpdating ||
+                            provider.isLoading
+                            ? null
+                            : () => _addToRoutine(context),
                       ),
-                    ),
+
+                      if (provider.isUpdating) ...[
+                        const SizedBox(height: AppSpacing.md),
+
+                        const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
+                    ],
                   );
                 },
               ),

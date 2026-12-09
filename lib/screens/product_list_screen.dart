@@ -1,76 +1,20 @@
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../models/product.dart';
+import '../providers/product_provider.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_spacing.dart';
 import '../utils/app_text_styles.dart';
 import 'product_detail_screen.dart';
 
-class ProductListScreen extends StatefulWidget {
+class ProductListScreen extends StatelessWidget {
   const ProductListScreen({super.key});
 
   @override
-  State<ProductListScreen> createState() =>
-      _ProductListScreenState();
-}
-
-class _ProductListScreenState extends State<ProductListScreen> {
-  final List<Product> products = [
-    const Product(
-      id: 1,
-      name: 'Hydrating Cleanser',
-      brand: 'CeraVe',
-      category: 'Cleanser',
-      skinType: 'Dry',
-      description: 'A gentle hydrating facial cleanser.',
-      imageUrl: 'https://placehold.co/200x200/png',
-    ),
-    const Product(
-      id: 2,
-      name: 'Niacinamide Serum',
-      brand: 'The Ordinary',
-      category: 'Serum',
-      skinType: 'Oily',
-      description: 'A serum for a simple skincare routine.',
-      imageUrl: 'https://placehold.co/200x200/png',
-    ),
-    const Product(
-      id: 3,
-      name: 'Daily Moisturizer',
-      brand: 'CeraVe',
-      category: 'Moisturizer',
-      skinType: 'Normal',
-      description: 'A daily facial moisturizer.',
-      imageUrl: 'https://placehold.co/200x200/png',
-    ),
-  ];
-
-  String searchQuery = '';
-  String selectedCategory = 'All';
-
-  final List<String> categories = [
-    'All',
-    'Cleanser',
-    'Serum',
-    'Moisturizer',
-  ];
-
-  @override
   Widget build(BuildContext context) {
-    final filteredProducts = products.where((product) {
-      final query = searchQuery.trim().toLowerCase();
-
-      final matchesSearch =
-          product.name.toLowerCase().contains(query) ||
-              product.brand.toLowerCase().contains(query);
-
-      final matchesCategory =
-          selectedCategory == 'All' ||
-              product.category == selectedCategory;
-
-      return matchesSearch && matchesCategory;
-    }).toList();
+    final productProvider = context.watch<ProductProvider>();
+    final filteredProducts = productProvider.filteredProducts;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -86,7 +30,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
           // SEARCH BAR
           Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
-            child: TextField(
+            child: TextFormField(
+              initialValue: productProvider.searchQuery,
               style: AppTextStyles.body,
               decoration: InputDecoration(
                 hintText: 'Search products...',
@@ -121,9 +66,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 ),
               ),
               onChanged: (value) {
-                setState(() {
-                  searchQuery = value;
-                });
+                context
+                    .read<ProductProvider>()
+                    .setSearchQuery(value);
               },
             ),
           ),
@@ -136,20 +81,21 @@ class _ProductListScreenState extends State<ProductListScreen> {
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
               ),
-              children: categories.map((category) {
+              children: productProvider.categories.map((category) {
                 return Padding(
                   padding: const EdgeInsets.only(
                     right: AppSpacing.sm,
                   ),
                   child: ChoiceChip(
                     label: Text(category),
-                    selected: selectedCategory == category,
+                    selected:
+                    productProvider.selectedCategory == category,
                     selectedColor: AppColors.sageSelected,
                     backgroundColor: AppColors.white,
                     onSelected: (_) {
-                      setState(() {
-                        selectedCategory = category;
-                      });
+                      context
+                          .read<ProductProvider>()
+                          .setCategory(category);
                     },
                   ),
                 );
@@ -159,13 +105,52 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
           // PRODUCT CARDS
           Expanded(
-            child: filteredProducts.isEmpty
+            child: productProvider.isLoading
+                ? const Center(
+              child: CircularProgressIndicator(
+                color: AppColors.primary,
+              ),
+            )
+
+            // ERROR STATE
+                : productProvider.error != null
                 ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    color: AppColors.primary,
+                    size: 40,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    productProvider.error!,
+                    style: AppTextStyles.bodyGray,
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: () {
+                      context
+                          .read<ProductProvider>()
+                          .loadProducts();
+                    },
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            )
+
+            // EMPTY STATE
+                : filteredProducts.isEmpty
+                ? const Center(
               child: Text(
                 'No products found.',
                 style: AppTextStyles.bodyGray,
               ),
             )
+
+            // SUCCESS STATE
                 : ListView.builder(
               itemCount: filteredProducts.length,
               itemBuilder: (context, index) {
@@ -229,34 +214,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
                       product.name,
                       style: AppTextStyles.cardTitle,
                     ),
+
                     subtitle: Text(
                       '${product.brand} • ${product.category}',
                       style: AppTextStyles.bodyGray,
                     ),
 
-                    // REMOVE ACTION
-                    trailing: IconButton(
-                      icon: const Icon(
-                        Icons.delete_outline,
-                        color: AppColors.primaryDark,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          products.removeWhere(
-                                (item) =>
-                            item.id == product.id,
-                          );
-                        });
-
-                        ScaffoldMessenger.of(context)
-                            .showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              '${product.name} removed',
-                            ),
-                          ),
-                        );
-                      },
+                    trailing: const Icon(
+                      Icons.chevron_right,
+                      color: AppColors.primary,
                     ),
                   ),
                 );

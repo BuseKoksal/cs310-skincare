@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
-
+import 'package:provider/provider.dart';
+import '../providers/skin_profile_provider.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_text_styles.dart';
 import '../utils/app_spacing.dart';
@@ -34,8 +35,94 @@ class _SkinProfileScreenState extends State<SkinProfileScreen> {
     'Dark Spots',
   ];
 
+  // Load saved profile when the screen opens
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _loadProfile();
+      }
+    });
+  }
+
+  Future<void> _loadProfile() async {
+    final provider = context.read<SkinProfileProvider>();
+
+    await provider.loadProfile();
+
+    if (!mounted) return;
+
+    final profile = provider.profile;
+
+    setState(() {
+      selectedSkinType = profile?.skinType;
+      selectedConcerns.clear();
+
+      if (profile != null) {
+        selectedConcerns.addAll(profile.concerns);
+      }
+    });
+  }
+
+  // Save profile to Firestore
+  Future<void> _saveProfile() async {
+    if (selectedSkinType == null) return;
+
+    final provider = context.read<SkinProfileProvider>();
+
+    final success = await provider.saveProfile(
+      selectedSkinType!,
+      selectedConcerns.toList(),
+    );
+
+    if (!mounted) return;
+
+    if (!success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            provider.error ?? 'Failed to save profile.',
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Profile Saved!'),
+          content: Text(
+            'Skin Type: $selectedSkinType\n'
+                'Concerns: ${selectedConcerns.isEmpty ? "None" : selectedConcerns.join(", ")}',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  '/main',
+                      (route) => false,
+                );
+              },
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<SkinProfileProvider>();
+
     return Scaffold(
       backgroundColor: AppColors.background,
 
@@ -44,7 +131,13 @@ class _SkinProfileScreenState extends State<SkinProfileScreen> {
         backgroundColor: AppColors.background,
       ),
 
-      body: SafeArea(
+      body: provider.isLoading
+          ? const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.primary,
+        ),
+      )
+          : SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
 
@@ -78,6 +171,23 @@ class _SkinProfileScreenState extends State<SkinProfileScreen> {
                 style: AppTextStyles.bodyGray,
               ),
 
+              // ERROR STATE
+              if (provider.error != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  provider.error!,
+                  style: const TextStyle(
+                    color: Colors.red,
+                  ),
+                ),
+                TextButton(
+                  onPressed: provider.isSaving
+                      ? null
+                      : _loadProfile,
+                  child: const Text('Retry'),
+                ),
+              ],
+
               const SizedBox(height: AppSpacing.xl),
 
               // SKIN TYPE TITLE
@@ -101,7 +211,9 @@ class _SkinProfileScreenState extends State<SkinProfileScreen> {
                     selected: selectedSkinType == type,
                     selectedColor: AppColors.sageSelected,
 
-                    onSelected: (selected) {
+                    onSelected: provider.isSaving
+                        ? null
+                        : (selected) {
                       setState(() {
                         selectedSkinType =
                         selected ? type : null;
@@ -135,7 +247,9 @@ class _SkinProfileScreenState extends State<SkinProfileScreen> {
                     selectedConcerns.contains(concern),
                     selectedColor: AppColors.sageSelected,
 
-                    onSelected: (selected) {
+                    onSelected: provider.isSaving
+                        ? null
+                        : (selected) {
                       setState(() {
                         if (selected) {
                           selectedConcerns.add(concern);
@@ -152,43 +266,24 @@ class _SkinProfileScreenState extends State<SkinProfileScreen> {
 
               // SAVE PROFILE BUTTON
               PrimaryButton(
-                label: 'Save Profile',
-                onPressed: selectedSkinType == null
+                label: provider.isSaving
+                    ? 'Saving...'
+                    : 'Save Profile',
+
+                onPressed: selectedSkinType == null ||
+                    provider.isSaving
                     ? null
-                    : () {
-                  showDialog(
-                    context: context,
-
-                    builder: (dialogContext) {
-                      return AlertDialog(
-                        title: const Text(
-                          'Profile Saved!',
-                        ),
-
-                        content: Text(
-                          'Skin Type: $selectedSkinType\n'
-                              'Concerns: ${selectedConcerns.isEmpty ? "None" : selectedConcerns.join(", ")}',
-                        ),
-
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              Navigator.pop(dialogContext);
-
-                              Navigator.pushNamedAndRemoveUntil(
-                                context,
-                                '/main',
-                                    (route) => false,
-                              );
-                            },
-                            child: const Text('OK'),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                },
+                    : _saveProfile,
               ),
+
+              if (provider.isSaving) ...[
+                const SizedBox(height: AppSpacing.md),
+                const Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
             ],
           ),
         ),

@@ -1,0 +1,66 @@
+
+[
+  {
+    "id": 1,
+    "name": "Hydrating Cleanser",
+    "brand": "CeraVe",
+    "category": "Cleanser",
+    "skinType": "Dry",
+    "description": "A gentle hydrating facial cleanser.",
+    "imageUrl": "https://placehold.co/200x200/png"
+  },
+  {
+    "id": 2,
+    "name": "Niacinamide Serum",
+    "brand": "The Ordinary",
+    "category": "Serum",
+    "skinType": "Oily",
+    "description": "A serum for a simple skincare routine.",
+    "imageUrl": "https://placehold.co/200x200/png"
+  },
+  {
+    "id": 3,
+    "name": "Daily Moisturizer",
+    "brand": "CeraVe",
+    "category": "Moisturizer",
+    "skinType": "Normal",
+    "description": "A daily facial moisturizer.",
+    "imageUrl": "https://placehold.co/200x200/png"
+  },
+  {
+    "id": 101,
+    "name": "Hydrating Serum",
+    "brand": "The Ordinary",
+    "category": "Serum",
+    "skinType": "All",
+    "description": "A lightweight serum that keeps the skin hydrated.",
+    "imageUrl": "https://placehold.co/200x200/png"
+  },
+  {
+    "id": 102,
+    "name": "Gentle Cleanser",
+    "brand": "Cetaphil",
+    "category": "Cleanser",
+    "skinType": "Dry",
+    "description": "A mild cleanser for daily use.",
+    "imageUrl": "https://placehold.co/200x200/png"
+  },
+  {
+    "id": 103,
+    "name": "SPF 50 Sunscreen",
+    "brand": "La Roche-Posay",
+    "category": "Sunscreen",
+    "skinType": "All",
+    "description": "Daily sun protection for sensitive skin.",
+    "imageUrl": "https://placehold.co/200x200/png"
+  },
+  {
+    "id": 104,
+    "name": "Night Cream",
+    "brand": "CeraVe",
+    "category": "Moisturizer",
+    "skinType": "Normal",
+    "description": "A rich cream that repairs the skin overnight.",
+    "imageUrl": "https://placehold.co/200x200/png"
+  }
+]
