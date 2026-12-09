@@ -1,12 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/diary_entry.dart';
 
 class DiaryService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  // TODO: change to real uid after auth
-  final String userId = 'test-user';
+  // test-user until login works
+  String get userId => FirebaseAuth.instance.currentUser?.uid ?? 'test-user';
 
   CollectionReference<Map<String, dynamic>> get _diaryRef {
     return _db.collection('users').doc(userId).collection('diary');
