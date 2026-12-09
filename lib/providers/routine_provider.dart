@@ -1,11 +1,15 @@
 
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/product.dart';
 import '../services/routine_service.dart';
 
 class RoutineProvider extends ChangeNotifier {
   final RoutineService _service = RoutineService();
+
+  String? _uid;
+  int _sessionVersion = 0;
 
   List<Product> _morningProducts = [];
   List<Product> _eveningProducts = [];
@@ -24,8 +28,34 @@ class RoutineProvider extends ChangeNotifier {
   bool get isUpdating => _isUpdating;
   String? get error => _error;
 
-  // Load morning and evening routines
+
+  void updateUser(String? uid) {
+    if (_uid == uid) return;
+
+    _uid = uid;
+    _sessionVersion++;
+
+    _morningProducts = [];
+    _eveningProducts = [];
+
+    _isLoading = false;
+    _isUpdating = false;
+    _error = null;
+
+    notifyListeners();
+  }
+
+  bool _isCurrentSession(int version) {
+    return version == _sessionVersion &&
+        _uid != null &&
+        FirebaseAuth.instance.currentUser?.uid == _uid;
+  }
+
+  // LOAD MORNING AND EVENING ROUTINES
   Future<void> loadRoutines() async {
+    final version = _sessionVersion;
+
+    if (!_isCurrentSession(version)) return;
     if (_isLoading || _isUpdating) return;
 
     _isLoading = true;
@@ -42,26 +72,36 @@ class RoutineProvider extends ChangeNotifier {
         _service.loadProducts(false),
       ]);
 
+      if (!_isCurrentSession(version)) return;
+
       _morningProducts = results[0];
       _eveningProducts = results[1];
     } catch (e) {
+      if (!_isCurrentSession(version)) return;
+
       _error = 'Failed to load routines.';
       debugPrint('Routine loading error: $e');
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (_isCurrentSession(version)) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
-  // Add product to routine
+
   Future<bool> addProduct(
       Product product,
       bool isMorning,
       ) async {
+    final version = _sessionVersion;
+
+    if (!_isCurrentSession(version)) return false;
     if (_isUpdating || _isLoading) return false;
 
     _isUpdating = true;
     _error = null;
+
     notifyListeners();
 
     try {
@@ -69,6 +109,8 @@ class RoutineProvider extends ChangeNotifier {
         product,
         isMorning,
       );
+
+      if (!_isCurrentSession(version)) return false;
 
       if (!added) {
         _error = 'This product is already in your routine.';
@@ -85,24 +127,33 @@ class RoutineProvider extends ChangeNotifier {
 
       return true;
     } catch (e) {
+      if (!_isCurrentSession(version)) return false;
+
       _error = 'Failed to add product.';
       debugPrint('Routine adding error: $e');
+
       return false;
     } finally {
-      _isUpdating = false;
-      notifyListeners();
+      if (_isCurrentSession(version)) {
+        _isUpdating = false;
+        notifyListeners();
+      }
     }
   }
 
-  // Remove product from routine
+
   Future<bool> removeProduct(
       Product product,
       bool isMorning,
       ) async {
+    final version = _sessionVersion;
+
+    if (!_isCurrentSession(version)) return false;
     if (_isUpdating || _isLoading) return false;
 
     _isUpdating = true;
     _error = null;
+
     notifyListeners();
 
     try {
@@ -110,6 +161,8 @@ class RoutineProvider extends ChangeNotifier {
         product,
         isMorning,
       );
+
+      if (!_isCurrentSession(version)) return false;
 
       final products = isMorning
           ? _morningProducts
@@ -121,12 +174,17 @@ class RoutineProvider extends ChangeNotifier {
 
       return true;
     } catch (e) {
+      if (!_isCurrentSession(version)) return false;
+
       _error = 'Failed to remove product.';
       debugPrint('Routine removing error: $e');
+
       return false;
     } finally {
-      _isUpdating = false;
-      notifyListeners();
+      if (_isCurrentSession(version)) {
+        _isUpdating = false;
+        notifyListeners();
+      }
     }
   }
 }
