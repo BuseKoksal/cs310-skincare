@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_spacing.dart';
 import '../../utils/app_text_styles.dart';
@@ -18,12 +20,25 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  void _handleLogin() {
-    if (_formKey.currentState!.validate()) {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        '/main',
-            (route) => false,
+  Future<void> _handleLogin() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final auth = context.read<AuthProvider>();
+    final success = await auth.signIn(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
+
+    if (!mounted) return;
+
+    if (success) {
+      Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
+    } else if (auth.errorMessage != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(auth.errorMessage!),
+          backgroundColor: Colors.redAccent,
+        ),
       );
     }
   }
@@ -37,6 +52,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = context.watch<AuthProvider>().isLoading;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -47,7 +64,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AppBackButton(),
+                if (Navigator.canPop(context)) const AppBackButton(),
                 const SizedBox(height: AppSpacing.xl),
                 const Center(
                   child: Text('Welcome Back!', style: AppTextStyles.pageTitle),
@@ -85,13 +102,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   },
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                PrimaryButton(label: 'Log in', onPressed: _handleLogin),
+                isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : PrimaryButton(label: 'Log in', onPressed: _handleLogin),
                 const SizedBox(height: AppSpacing.md),
                 PrimaryButton(
                   label: "Sign-Up if you don't have an account",
-                  onPressed: () {
-                    Navigator.pushNamed(context, '/signup');
-                  },
+                  onPressed: isLoading
+                      ? () {}
+                      : () => Navigator.pushNamed(context, '/signup'),
                 ),
               ],
             ),

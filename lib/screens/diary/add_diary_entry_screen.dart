@@ -63,7 +63,7 @@ class _AddDiaryEntryScreenState extends State<AddDiaryEntryScreen> {
     }
 
     final newEntry = DiaryEntry(
-      id: DateTime.now().millisecondsSinceEpoch,
+      id: '',
       date: selectedDate!,
       rating: selectedRating!,
       note: _noteController.text.trim(),

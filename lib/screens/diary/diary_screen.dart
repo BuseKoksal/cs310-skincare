@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../data/diary_data.dart';
 import '../../models/diary_entry.dart';
+import '../../services/diary_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_spacing.dart';
 import '../../utils/app_text_styles.dart';
@@ -18,9 +18,26 @@ class _DiaryScreenState extends State<DiaryScreen> {
   final List<String> filterOptions = ['All entries', 'Last 7 days', 'Last 30 days'];
   String selectedFilter = 'All entries';
 
+  final DiaryService _diaryService = DiaryService();
+  List<DiaryEntry> allEntries = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadEntries();
+  }
+
+  Future<void> _loadEntries() async {
+    final entries = await _diaryService.getEntries();
+    if (!mounted) return;
+    setState(() {
+      allEntries = entries;
+    });
+  }
+
   List<DiaryEntry> _filteredEntries() {
     final now = DateTime.now();
-    final result = DiaryData.entries.where((entry) {
+    final result = allEntries.where((entry) {
       final daysAgo = now.difference(entry.date).inDays;
       if (selectedFilter == 'Last 7 days') {
         return daysAgo < 7;
@@ -40,10 +57,30 @@ class _DiaryScreenState extends State<DiaryScreen> {
     if (!mounted) return;
 
     if (result is DiaryEntry) {
-      setState(() {
-        DiaryData.entries.add(result);
-      });
+      try {
+        await _diaryService.addEntry(result);
+        await _loadEntries();
+      } catch (e) {
+        _showMessage('Could not save entry. Please try again.');
+      }
     }
+  }
+
+  Future<void> _deleteEntry(DiaryEntry entry) async {
+    try {
+      await _diaryService.deleteEntry(entry.id);
+      await _loadEntries();
+      _showMessage('Entry deleted');
+    } catch (e) {
+      _showMessage('Could not delete entry. Please try again.');
+    }
+  }
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   void _confirmDelete(DiaryEntry entry) {
@@ -67,12 +104,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
-                setState(() {
-                  DiaryData.entries.remove(entry);
-                });
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Entry deleted')),
-                );
+                _deleteEntry(entry);
               },
               child: const Text(
                 'Delete',
