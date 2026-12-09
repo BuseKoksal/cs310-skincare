@@ -1,4 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_spacing.dart';
 import '../../utils/app_text_styles.dart';
@@ -14,8 +17,25 @@ class HomeScreen extends StatelessWidget {
     this.userName = 'User',
   });
 
+  Future<void> _handleLogout(BuildContext context) async {
+    await context.read<AuthProvider>().signOut();
+    if (context.mounted) {
+      Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final profile = auth.userProfile;
+    final displayName = (profile != null && profile.name.isNotEmpty)
+        ? profile.name
+        : userName;
+    final skinType = profile?.skinType ?? 'Not set';
+    final concernsText = (profile != null && profile.concerns.isNotEmpty)
+        ? profile.concerns.join(', ')
+        : 'None selected';
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -35,13 +55,29 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Good Morning, $userName!',
-                      style: AppTextStyles.subtitle.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontStyle: FontStyle.italic,
-                        color: AppColors.primaryDark,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Good Morning, $displayName!',
+                            style: AppTextStyles.subtitle.copyWith(
+                              fontWeight: FontWeight.bold,
+                              fontStyle: FontStyle.italic,
+                              color: AppColors.primaryDark,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Log out',
+                          onPressed: () => _handleLogout(context),
+                          icon: const Icon(
+                            Icons.logout,
+                            color: AppColors.primaryDark,
+                            size: 20,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Wrap(
@@ -49,13 +85,13 @@ class HomeScreen extends StatelessWidget {
                       runSpacing: AppSpacing.xs,
                       children: [
                         Text(
-                          'Skin: Combination',
+                          'Skin: $skinType',
                           style: AppTextStyles.cardTitle.copyWith(
                             color: AppColors.primaryDark,
                           ),
                         ),
                         Text(
-                          'Concerns: Acne, Pores',
+                          'Concerns: $concernsText',
                           style: AppTextStyles.cardTitle.copyWith(
                             color: AppColors.primaryDark,
                           ),
@@ -66,85 +102,11 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusLarge),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "TODAY'S ROUTINE:",
-                      style: AppTextStyles.sectionTitle.copyWith(
-                        color: AppColors.primaryDark,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.wb_sunny_outlined,
-                          size: 20,
-                          color: AppColors.textDark,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        const Text(
-                          'Morning Routine:',
-                          style: AppTextStyles.cardTitle,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        const Expanded(
-                          child: Text(
-                            '3/4 steps done',
-                            style: AppTextStyles.italicGray,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            'Next: Hydrating serum',
-                            style: AppTextStyles.italicGray,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        InkWell(
-                          onTap: () => onNavigate(2),
-                          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
-                              vertical: AppSpacing.xs,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary,
-                              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                            ),
-                            child: const Icon(
-                              Icons.arrow_forward,
-                              color: AppColors.white,
-                              size: 18,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+              _TodayRoutineCard(
+                uid: auth.uid,
+                onNavigate: onNavigate,
               ),
               const SizedBox(height: AppSpacing.lg),
-
               Text(
                 'Quick Actions',
                 style: AppTextStyles.sectionTitle.copyWith(
@@ -171,15 +133,17 @@ class HomeScreen extends StatelessWidget {
                   Expanded(
                     child: _QuickActionCard(
                       label: 'Profile',
-                      onTap: () {
-                        Navigator.pushNamed(context, '/skin-profile');
+                      onTap: () async {
+                        await Navigator.pushNamed(context, '/skin-profile');
+                        if (context.mounted) {
+                          context.read<AuthProvider>().refreshProfile();
+                        }
                       },
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
-
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.md),
@@ -213,6 +177,169 @@ class HomeScreen extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TodayRoutineCard extends StatelessWidget {
+  final String? uid;
+  final ValueChanged<int> onNavigate;
+
+  const _TodayRoutineCard({
+    required this.uid,
+    required this.onNavigate,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLarge),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "TODAY'S ROUTINE:",
+            style: AppTextStyles.sectionTitle.copyWith(
+              color: AppColors.primaryDark,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (uid == null)
+            const Text('No user session found.', style: AppTextStyles.italicGray)
+          else
+            StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance
+                  .collection('users')
+                  .doc(uid)
+                  .collection('routine')
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+
+                if (snapshot.hasError) {
+                  return const Text(
+                    'Failed to load routine. Please try again later.',
+                    style: TextStyle(color: Colors.redAccent),
+                  );
+                }
+
+                final docs = snapshot.data?.docs ?? [];
+                if (docs.isEmpty) {
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'No routine steps yet. Tap to build your routine.',
+                          style: AppTextStyles.italicGray,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      _ArrowActionButton(onTap: () => onNavigate(2)),
+                    ],
+                  );
+                }
+
+                final total = docs.length;
+                final completed = docs.where((d) {
+                  final data = d.data() as Map<String, dynamic>;
+                  return data['isCompleted'] == true;
+                }).length;
+
+                final nextDoc = docs.cast<QueryDocumentSnapshot?>().firstWhere(
+                      (d) => (d!.data() as Map<String, dynamic>)['isCompleted'] != true,
+                  orElse: () => null,
+                );
+                final nextName = nextDoc != null
+                    ? ((nextDoc.data() as Map<String, dynamic>)['name'] ?? 'Next step')
+                    : 'All steps completed!';
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.wb_sunny_outlined,
+                          size: 20,
+                          color: AppColors.textDark,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        const Text(
+                          'Daily Routine:',
+                          style: AppTextStyles.cardTitle,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            '$completed/$total steps done',
+                            style: AppTextStyles.italicGray,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            nextDoc != null ? 'Next: $nextName' : '$nextName',
+                            style: AppTextStyles.italicGray,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        _ArrowActionButton(onTap: () => onNavigate(2)),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ArrowActionButton extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _ArrowActionButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xs,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.primary,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        ),
+        child: const Icon(
+          Icons.arrow_forward,
+          color: AppColors.white,
+          size: 18,
         ),
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../data/user_data.dart';
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_spacing.dart';
 import '../../utils/app_text_styles.dart';
@@ -21,9 +22,23 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  void _handleSignUp() {
-    if (_formKey.currentState!.validate()) {
-      UserData.name = _nameController.text.trim();
+  Future<void> _handleSignUp() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final auth = context.read<AuthProvider>();
+    final name = _nameController.text.trim();
+    final age = int.parse(_ageController.text.trim());
+
+    final success = await auth.signUp(
+      name: name,
+      age: age,
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
+
+    if (!mounted) return;
+
+    if (success) {
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -31,14 +46,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
           backgroundColor: AppColors.white,
           title: const Text('Account Created', style: AppTextStyles.sectionTitle),
           content: Text(
-            'Welcome, ${_nameController.text.trim()}! Let’s set up your skin profile next.',
+            'Welcome, $name! Let’s set up your skin profile next.',
             style: AppTextStyles.body,
           ),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.of(ctx).pop();
-                Navigator.pushReplacementNamed(context, '/skin-profile');
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  '/skin-profile',
+                      (route) => false,
+                );
               },
               child: const Text(
                 'Continue',
@@ -46,6 +65,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
             ),
           ],
+        ),
+      );
+    } else if (auth.errorMessage != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(auth.errorMessage!),
+          backgroundColor: Colors.redAccent,
         ),
       );
     }
@@ -62,6 +88,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = context.watch<AuthProvider>().isLoading;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -137,7 +165,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 Align(
                   alignment: Alignment.centerRight,
-                  child: PrimaryButton(
+                  child: isLoading
+                      ? const CircularProgressIndicator()
+                      : PrimaryButton(
                     label: 'Create Account',
                     onPressed: _handleSignUp,
                     fullWidth: false,
