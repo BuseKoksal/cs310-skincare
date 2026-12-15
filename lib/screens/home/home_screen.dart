@@ -118,6 +118,7 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _QuickActionCard(
+                      icon: Icons.edit_note_rounded,
                       label: 'Log Diary',
                       onTap: () => onNavigate(3),
                     ),
@@ -125,6 +126,7 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: _QuickActionCard(
+                      icon: Icons.search_rounded,
                       label: 'Find Product',
                       onTap: () => onNavigate(1),
                     ),
@@ -132,7 +134,9 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: _QuickActionCard(
+                      icon: Icons.person_outline_rounded,
                       label: 'Profile',
+                      isHighlighted: true,
                       onTap: () async {
                         await Navigator.pushNamed(context, '/skin-profile');
                         if (context.mounted) {
@@ -347,12 +351,16 @@ class _ArrowActionButton extends StatelessWidget {
 }
 
 class _QuickActionCard extends StatelessWidget {
+  final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final bool isHighlighted;
 
   const _QuickActionCard({
+    required this.icon,
     required this.label,
     required this.onTap,
+    this.isHighlighted = false,
   });
 
   @override
@@ -367,13 +375,42 @@ class _QuickActionCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.white,
             borderRadius: BorderRadius.circular(AppSpacing.radiusLarge),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(
+              color: isHighlighted ? AppColors.primary : AppColors.border,
+              width: isHighlighted ? 1.5 : 1,
+            ),
           ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.cardTitle,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: isHighlighted
+                      ? AppColors.primary
+                      : AppColors.background,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  size: 22,
+                  color: isHighlighted
+                      ? AppColors.white
+                      : AppColors.primaryDark,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.cardTitle.copyWith(
+                  color: isHighlighted
+                      ? AppColors.primaryDark
+                      : AppColors.textDark,
+                  fontWeight: isHighlighted ? FontWeight.bold : FontWeight.w600,
+                ),
+              ),
+            ],
           ),
         ),
       ),

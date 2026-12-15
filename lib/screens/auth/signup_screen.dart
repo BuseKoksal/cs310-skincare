@@ -148,6 +148,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   },
                 ),
                 const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Password must be at least 8 characters and include uppercase, lowercase, number, and special character.',
+                  style: AppTextStyles.body.copyWith(fontSize: 12),
+                ),
+                const SizedBox(height: AppSpacing.xs),
                 AppTextField(
                   controller: _passwordController,
                   obscureText: true,
@@ -156,8 +161,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     if (value == null || value.trim().isEmpty) {
                       return 'Please create a password';
                     }
-                    if (value.length < 6) {
-                      return 'Password must be at least 6 characters';
+                    if (value.length < 8) {
+                      return 'Password must be at least 8 characters';
+                    }
+                    if (!RegExp(r'[A-Z]').hasMatch(value)) {
+                      return 'Include at least one uppercase letter';
+                    }
+                    if (!RegExp(r'[a-z]').hasMatch(value)) {
+                      return 'Include at least one lowercase letter';
+                    }
+                    if (!RegExp(r'[0-9]').hasMatch(value)) {
+                      return 'Include at least one number';
+                    }
+                    if (!RegExp(r'[!@#$%^&*(),.?":{}|<>]').hasMatch(value)) {
+                      return 'Include at least one special character';
                     }
                     return null;
                   },
