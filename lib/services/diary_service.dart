@@ -24,6 +24,10 @@ class DiaryService {
     await _diaryRef.add(entry.toMap());
   }
 
+  Future<void> updateEntry(DiaryEntry entry) async {
+    await _diaryRef.doc(entry.id).update(entry.toMap());
+  }
+
   Future<void> deleteEntry(String id) async {
     await _diaryRef.doc(id).delete();
   }

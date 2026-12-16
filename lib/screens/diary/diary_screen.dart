@@ -7,6 +7,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_spacing.dart';
 import '../../utils/app_text_styles.dart';
 import '../../widgets/diary_entry_card.dart';
+import 'add_diary_entry_screen.dart';
 
 class DiaryScreen extends StatefulWidget {
   const DiaryScreen({super.key});
@@ -53,6 +54,25 @@ class _DiaryScreenState extends State<DiaryScreen> {
       final saved = await context.read<DiaryProvider>().addEntry(result);
       if (!saved) {
         _showMessage('Could not save entry. Please try again.');
+      }
+    }
+  }
+
+  Future<void> _openEditEntry(DiaryEntry entry) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AddDiaryEntryScreen(entry: entry),
+      ),
+    );
+    if (!mounted) return;
+
+    if (result is DiaryEntry) {
+      final updated = await context.read<DiaryProvider>().updateEntry(result);
+      if (updated) {
+        _showMessage('Entry updated');
+      } else {
+        _showMessage('Could not update entry. Please try again.');
       }
     }
   }
@@ -181,6 +201,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
         final entry = entries[index];
         return DiaryEntryCard(
           entry: entry,
+          onEdit: () => _openEditEntry(entry),
           onDelete: () => _confirmDelete(entry),
         );
       },

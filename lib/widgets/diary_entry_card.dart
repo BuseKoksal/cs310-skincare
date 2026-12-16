@@ -8,11 +8,13 @@ import '../utils/date_utils.dart';
 
 class DiaryEntryCard extends StatelessWidget {
   final DiaryEntry entry;
+  final void Function() onEdit;
   final void Function() onDelete;
 
   const DiaryEntryCard({
     super.key,
     required this.entry,
+    required this.onEdit,
     required this.onDelete,
   });
 
@@ -66,6 +68,10 @@ class DiaryEntryCard extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+            IconButton(
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_outlined, color: AppColors.textDark),
             ),
             IconButton(
               onPressed: onDelete,

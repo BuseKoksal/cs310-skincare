@@ -10,7 +10,9 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/primary_button.dart';
 
 class AddDiaryEntryScreen extends StatefulWidget {
-  const AddDiaryEntryScreen({super.key});
+  final DiaryEntry? entry;
+
+  const AddDiaryEntryScreen({super.key, this.entry});
 
   @override
   State<AddDiaryEntryScreen> createState() => _AddDiaryEntryScreenState();
@@ -25,6 +27,19 @@ class _AddDiaryEntryScreenState extends State<AddDiaryEntryScreen> {
 
   String? dateError;
   String? ratingError;
+
+  bool get isEditing => widget.entry != null;
+
+  @override
+  void initState() {
+    super.initState();
+    // fill the form if we are editing
+    if (widget.entry != null) {
+      selectedDate = widget.entry!.date;
+      selectedRating = widget.entry!.rating;
+      _noteController.text = widget.entry!.note;
+    }
+  }
 
   @override
   void dispose() {
@@ -63,7 +78,7 @@ class _AddDiaryEntryScreenState extends State<AddDiaryEntryScreen> {
     }
 
     final newEntry = DiaryEntry(
-      id: '',
+      id: widget.entry?.id ?? '',
       date: selectedDate!,
       rating: selectedRating!,
       note: _noteController.text.trim(),
@@ -75,10 +90,13 @@ class _AddDiaryEntryScreenState extends State<AddDiaryEntryScreen> {
       builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: AppColors.white,
-          title: const Text('Entry Saved', style: AppTextStyles.sectionTitle),
+          title: Text(
+            isEditing ? 'Entry Updated' : 'Entry Saved',
+            style: AppTextStyles.sectionTitle,
+          ),
           content: Text(
             'Your entry for ${DateHelper.formatDate(newEntry.date)} '
-            '(${newEntry.rating}/5) was added to your skin diary.',
+            '(${newEntry.rating}/5) was ${isEditing ? 'updated' : 'added to your skin diary'}.',
             style: AppTextStyles.body,
           ),
           actions: [
@@ -115,7 +133,10 @@ class _AddDiaryEntryScreenState extends State<AddDiaryEntryScreen> {
               children: [
                 const AppBackButton(),
                 const SizedBox(height: AppSpacing.sm),
-                const Text('New Entry', style: AppTextStyles.pageTitle),
+                Text(
+                  isEditing ? 'Edit Entry' : 'New Entry',
+                  style: AppTextStyles.pageTitle,
+                ),
                 const SizedBox(height: AppSpacing.lg),
 
                 const Text('Date', style: AppTextStyles.cardTitle),
@@ -210,7 +231,10 @@ class _AddDiaryEntryScreenState extends State<AddDiaryEntryScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xl),
 
-                PrimaryButton(label: 'Save Entry', onPressed: _saveEntry),
+                PrimaryButton(
+                  label: isEditing ? 'Update Entry' : 'Save Entry',
+                  onPressed: _saveEntry,
+                ),
               ],
             ),
           ),

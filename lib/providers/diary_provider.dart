@@ -40,6 +40,16 @@ class DiaryProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> updateEntry(DiaryEntry entry) async {
+    try {
+      await _service.updateEntry(entry);
+      await loadEntries();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   Future<bool> deleteEntry(DiaryEntry entry) async {
     try {
       await _service.deleteEntry(entry.id);
