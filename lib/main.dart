@@ -7,6 +7,7 @@ import 'firebase_options.dart';
 
 
 import 'providers/auth_provider.dart';
+import 'providers/diary_provider.dart';
 import 'providers/product_provider.dart';
 import 'providers/skin_profile_provider.dart';
 import 'providers/routine_provider.dart';
@@ -39,6 +40,10 @@ void main() async {
 
         ChangeNotifierProvider(
           create: (_) => ProductProvider()..loadProducts(),
+        ),
+
+        ChangeNotifierProvider(
+          create: (_) => DiaryProvider(),
         ),
 
         ChangeNotifierProxyProvider<

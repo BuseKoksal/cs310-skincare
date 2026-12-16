@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../models/diary_entry.dart';
-import '../../services/diary_service.dart';
+import '../../providers/diary_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_spacing.dart';
 import '../../utils/app_text_styles.dart';
@@ -18,24 +19,16 @@ class _DiaryScreenState extends State<DiaryScreen> {
   final List<String> filterOptions = ['All entries', 'Last 7 days', 'Last 30 days'];
   String selectedFilter = 'All entries';
 
-  final DiaryService _diaryService = DiaryService();
-  List<DiaryEntry> allEntries = [];
-
   @override
   void initState() {
     super.initState();
-    _loadEntries();
-  }
-
-  Future<void> _loadEntries() async {
-    final entries = await _diaryService.getEntries();
-    if (!mounted) return;
-    setState(() {
-      allEntries = entries;
+    Future.microtask(() {
+      if (!mounted) return;
+      context.read<DiaryProvider>().loadEntries();
     });
   }
 
-  List<DiaryEntry> _filteredEntries() {
+  List<DiaryEntry> _filteredEntries(List<DiaryEntry> allEntries) {
     final now = DateTime.now();
     final result = allEntries.where((entry) {
       final daysAgo = now.difference(entry.date).inDays;
@@ -57,21 +50,18 @@ class _DiaryScreenState extends State<DiaryScreen> {
     if (!mounted) return;
 
     if (result is DiaryEntry) {
-      try {
-        await _diaryService.addEntry(result);
-        await _loadEntries();
-      } catch (e) {
+      final saved = await context.read<DiaryProvider>().addEntry(result);
+      if (!saved) {
         _showMessage('Could not save entry. Please try again.');
       }
     }
   }
 
   Future<void> _deleteEntry(DiaryEntry entry) async {
-    try {
-      await _diaryService.deleteEntry(entry.id);
-      await _loadEntries();
+    final deleted = await context.read<DiaryProvider>().deleteEntry(entry);
+    if (deleted) {
       _showMessage('Entry deleted');
-    } catch (e) {
+    } else {
       _showMessage('Could not delete entry. Please try again.');
     }
   }
@@ -146,9 +136,60 @@ class _DiaryScreenState extends State<DiaryScreen> {
     );
   }
 
+  Widget _buildBody(DiaryProvider diary) {
+    if (diary.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (diary.error != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline, color: AppColors.error, size: 40),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              diary.error!,
+              style: AppTextStyles.bodyGray,
+              textAlign: TextAlign.center,
+            ),
+            TextButton(
+              onPressed: () => diary.loadEntries(),
+              child: const Text('Try again'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final entries = _filteredEntries(diary.entries);
+
+    if (entries.isEmpty) {
+      return const Center(
+        child: Text(
+          'No entries yet.\nTap + to add how your skin feels today.',
+          style: AppTextStyles.bodyGray,
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 80),
+      itemCount: entries.length,
+      itemBuilder: (context, index) {
+        final entry = entries[index];
+        return DiaryEntryCard(
+          entry: entry,
+          onDelete: () => _confirmDelete(entry),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final entries = _filteredEntries();
+    final diary = context.watch<DiaryProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -199,25 +240,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               Expanded(
-                child: entries.isEmpty
-                    ? const Center(
-                        child: Text(
-                          'No entries yet.\nTap + to add how your skin feels today.',
-                          style: AppTextStyles.bodyGray,
-                          textAlign: TextAlign.center,
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.only(bottom: 80),
-                        itemCount: entries.length,
-                        itemBuilder: (context, index) {
-                          final entry = entries[index];
-                          return DiaryEntryCard(
-                            entry: entry,
-                            onDelete: () => _confirmDelete(entry),
-                          );
-                        },
-                      ),
+                child: _buildBody(diary),
               ),
             ],
           ),
