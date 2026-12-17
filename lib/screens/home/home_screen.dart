@@ -1,13 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_spacing.dart';
 import '../../utils/app_text_styles.dart';
 import '../../widgets/primary_button.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final ValueChanged<int> onNavigate;
   final String userName;
 
@@ -16,6 +17,39 @@ class HomeScreen extends StatelessWidget {
     required this.onNavigate,
     this.userName = 'User',
   });
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  static const List<String> _dailyTips = [
+    'Always use sunscreen after using Vitamin C in your routine.',
+    'Apply moisturizer to slightly damp skin to help lock in hydration.',
+    'Avoid mixing strong exfoliating acids with retinol in the same night routine.',
+    'Patch test new skincare products on your inner arm before full use.',
+    'Double cleanse at night if you wear heavy sunscreen or makeup.',
+    'Be patient and give active ingredients a few weeks to show results.',
+  ];
+
+  int _tipIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNextTip();
+  }
+
+  Future<void> _loadNextTip() async {
+    final prefs = await SharedPreferences.getInstance();
+    final lastIndex = prefs.getInt('last_daily_tip_index') ?? -1;
+    final nextIndex = (lastIndex + 1) % _dailyTips.length;
+    await prefs.setInt('last_daily_tip_index', nextIndex);
+    if (!mounted) return;
+    setState(() {
+      _tipIndex = nextIndex;
+    });
+  }
 
   Future<void> _handleLogout(BuildContext context) async {
     await context.read<AuthProvider>().signOut();
@@ -30,7 +64,7 @@ class HomeScreen extends StatelessWidget {
     final profile = auth.userProfile;
     final displayName = (profile != null && profile.name.isNotEmpty)
         ? profile.name
-        : userName;
+        : widget.userName;
     final skinType = profile?.skinType ?? 'Not set';
     final concernsText = (profile != null && profile.concerns.isNotEmpty)
         ? profile.concerns.join(', ')
@@ -104,7 +138,7 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               _TodayRoutineCard(
                 uid: auth.uid,
-                onNavigate: onNavigate,
+                onNavigate: widget.onNavigate,
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(
@@ -120,7 +154,7 @@ class HomeScreen extends StatelessWidget {
                     child: _QuickActionCard(
                       icon: Icons.edit_note_rounded,
                       label: 'Log Diary',
-                      onTap: () => onNavigate(3),
+                      onTap: () => widget.onNavigate(3),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -128,7 +162,7 @@ class HomeScreen extends StatelessWidget {
                     child: _QuickActionCard(
                       icon: Icons.search_rounded,
                       label: 'Find Product',
-                      onTap: () => onNavigate(1),
+                      onTap: () => widget.onNavigate(1),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -166,14 +200,14 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    const Text(
-                      'Always use sunscreen after using Vitamin C in your routine.',
+                    Text(
+                      _dailyTips[_tipIndex],
                       style: AppTextStyles.body,
                     ),
                     const SizedBox(height: AppSpacing.md),
                     PrimaryButton(
                       label: 'See suggestions',
-                      onPressed: () => onNavigate(1),
+                      onPressed: () => widget.onNavigate(1),
                       fullWidth: false,
                     ),
                   ],
