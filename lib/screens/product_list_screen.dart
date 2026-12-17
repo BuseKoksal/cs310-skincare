@@ -73,7 +73,7 @@ class ProductListScreen extends StatelessWidget {
             ),
           ),
 
-          // CATEGORY FILTERS
+
           SizedBox(
             height: 55,
             child: ListView(
@@ -103,7 +103,7 @@ class ProductListScreen extends StatelessWidget {
             ),
           ),
 
-          // PRODUCT CARDS
+
           Expanded(
             child: productProvider.isLoading
                 ? const Center(
@@ -112,7 +112,7 @@ class ProductListScreen extends StatelessWidget {
               ),
             )
 
-            // ERROR STATE
+
                 : productProvider.error != null
                 ? Center(
               child: Column(
@@ -141,7 +141,7 @@ class ProductListScreen extends StatelessWidget {
               ),
             )
 
-            // EMPTY STATE
+
                 : filteredProducts.isEmpty
                 ? const Center(
               child: Text(
@@ -150,7 +150,7 @@ class ProductListScreen extends StatelessWidget {
               ),
             )
 
-            // SUCCESS STATE
+
                 : ListView.builder(
               itemCount: filteredProducts.length,
               itemBuilder: (context, index) {
@@ -172,7 +172,7 @@ class ProductListScreen extends StatelessWidget {
                       AppSpacing.sm,
                     ),
 
-                    // OPEN PRODUCT DETAIL
+
                     onTap: () {
                       Navigator.push(
                         context,
@@ -185,7 +185,7 @@ class ProductListScreen extends StatelessWidget {
                       );
                     },
 
-                    // NETWORK IMAGE
+
                     leading: ClipRRect(
                       borderRadius: BorderRadius.circular(
                         AppSpacing.radiusSmall,

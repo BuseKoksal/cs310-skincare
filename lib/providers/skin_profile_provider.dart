@@ -42,7 +42,7 @@ class SkinProfileProvider extends ChangeNotifier {
         FirebaseAuth.instance.currentUser?.uid == _uid;
   }
 
-  // LOAD PROFILE FROM FIRESTORE
+
   Future<void> loadProfile() async {
     final version = _sessionVersion;
 

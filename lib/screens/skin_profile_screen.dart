@@ -35,7 +35,7 @@ class _SkinProfileScreenState extends State<SkinProfileScreen> {
     'Dark Spots',
   ];
 
-  // Load saved profile when the screen opens
+
   @override
   void initState() {
     super.initState();
@@ -66,7 +66,7 @@ class _SkinProfileScreenState extends State<SkinProfileScreen> {
     });
   }
 
-  // Save profile to Firestore
+
   Future<void> _saveProfile() async {
     if (selectedSkinType == null) return;
 
@@ -155,7 +155,7 @@ class _SkinProfileScreenState extends State<SkinProfileScreen> {
 
               const SizedBox(height: AppSpacing.lg),
 
-              // PAGE TITLE
+
               Text(
                 'Your Skin Profile',
                 style: AppTextStyles.pageTitle.copyWith(
@@ -165,13 +165,13 @@ class _SkinProfileScreenState extends State<SkinProfileScreen> {
 
               const SizedBox(height: AppSpacing.sm),
 
-              // DESCRIPTION
+
               const Text(
                 'Tell us about your skin to personalize your routine.',
                 style: AppTextStyles.bodyGray,
               ),
 
-              // ERROR STATE
+
               if (provider.error != null) ...[
                 const SizedBox(height: AppSpacing.md),
                 Text(
@@ -190,7 +190,7 @@ class _SkinProfileScreenState extends State<SkinProfileScreen> {
 
               const SizedBox(height: AppSpacing.xl),
 
-              // SKIN TYPE TITLE
+
               Text(
                 'What is your skin type?',
                 style: AppTextStyles.subtitle.copyWith(
@@ -200,7 +200,7 @@ class _SkinProfileScreenState extends State<SkinProfileScreen> {
 
               const SizedBox(height: AppSpacing.md),
 
-              // SKIN TYPE CHOICES
+
               Wrap(
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.sm,
@@ -225,7 +225,7 @@ class _SkinProfileScreenState extends State<SkinProfileScreen> {
 
               const SizedBox(height: AppSpacing.xl),
 
-              // SKIN CONCERNS TITLE
+
               Text(
                 'What are your skin concerns?',
                 style: AppTextStyles.subtitle.copyWith(
@@ -235,7 +235,7 @@ class _SkinProfileScreenState extends State<SkinProfileScreen> {
 
               const SizedBox(height: AppSpacing.md),
 
-              // SKIN CONCERNS CHOICES
+
               Wrap(
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.sm,
@@ -264,7 +264,7 @@ class _SkinProfileScreenState extends State<SkinProfileScreen> {
 
               const SizedBox(height: AppSpacing.xl),
 
-              // SAVE PROFILE BUTTON
+
               PrimaryButton(
                 label: provider.isSaving
                     ? 'Saving...'

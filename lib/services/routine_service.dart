@@ -10,7 +10,7 @@ class RoutineService {
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  // Get current user UID
+
   String _getUserId() {
     final user = _auth.currentUser;
 
@@ -21,7 +21,7 @@ class RoutineService {
     return user.uid;
   }
 
-  // Get user's routine collection
+
   CollectionReference<Map<String, dynamic>>
   _routineCollection() {
     final uid = _getUserId();
@@ -32,7 +32,7 @@ class RoutineService {
         .collection('routine');
   }
 
-  // Add product to morning or evening routine
+
   Future<bool> addProduct(
       Product product,
       bool isMorning,
@@ -67,7 +67,7 @@ class RoutineService {
     );
   }
 
-  // Load products from selected routine
+
   Future<List<Product>> loadProducts(
       bool isMorning,
       ) async {
@@ -86,7 +86,7 @@ class RoutineService {
     }).toList();
   }
 
-  // Remove product from selected routine
+
   Future<void> removeProduct(
       Product product,
       bool isMorning,

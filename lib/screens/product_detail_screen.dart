@@ -17,7 +17,7 @@ class ProductDetailScreen extends StatelessWidget {
     required this.product,
   });
 
-  // ADD PRODUCT TO FIRESTORE ROUTINE
+
   Future<void> _addToRoutine(BuildContext context) async {
     final bool? isMorning = await showDialog<bool>(
       context: context,
@@ -33,7 +33,7 @@ class ProductDetailScreen extends StatelessWidget {
 
               const SizedBox(height: 16),
 
-              // MORNING ROUTINE
+
               ListTile(
                 leading: const Icon(
                   Icons.wb_sunny_outlined,
@@ -45,7 +45,7 @@ class ProductDetailScreen extends StatelessWidget {
                 },
               ),
 
-              // EVENING ROUTINE
+
               ListTile(
                 leading: const Icon(
                   Icons.nightlight_outlined,
@@ -117,7 +117,7 @@ class ProductDetailScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // PRODUCT NETWORK IMAGE
+
               Center(
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(
@@ -146,7 +146,7 @@ class ProductDetailScreen extends StatelessWidget {
 
               const SizedBox(height: AppSpacing.xl),
 
-              // PRODUCT NAME
+
               Text(
                 product.name,
                 style: AppTextStyles.pageTitle.copyWith(
@@ -156,7 +156,7 @@ class ProductDetailScreen extends StatelessWidget {
 
               const SizedBox(height: AppSpacing.sm),
 
-              // BRAND
+
               Text(
                 product.brand,
                 style: AppTextStyles.subtitle.copyWith(
@@ -166,7 +166,7 @@ class ProductDetailScreen extends StatelessWidget {
 
               const SizedBox(height: AppSpacing.lg),
 
-              // CATEGORY
+
               const Text(
                 'Category',
                 style: AppTextStyles.sectionTitle,
@@ -181,7 +181,7 @@ class ProductDetailScreen extends StatelessWidget {
 
               const SizedBox(height: AppSpacing.lg),
 
-              // RECOMMENDED SKIN TYPE
+
               const Text(
                 'Recommended Skin Type',
                 style: AppTextStyles.sectionTitle,
@@ -196,7 +196,7 @@ class ProductDetailScreen extends StatelessWidget {
 
               const SizedBox(height: AppSpacing.lg),
 
-              // DESCRIPTION
+
               const Text(
                 'Description',
                 style: AppTextStyles.sectionTitle,
@@ -211,7 +211,7 @@ class ProductDetailScreen extends StatelessWidget {
 
               const SizedBox(height: AppSpacing.xl),
 
-              // ADD TO ROUTINE BUTTON
+
               Consumer<RoutineProvider>(
                 builder: (context, provider, child) {
                   return Column(

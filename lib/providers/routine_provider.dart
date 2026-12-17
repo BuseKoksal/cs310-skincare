@@ -51,7 +51,7 @@ class RoutineProvider extends ChangeNotifier {
         FirebaseAuth.instance.currentUser?.uid == _uid;
   }
 
-  // LOAD MORNING AND EVENING ROUTINES
+
   Future<void> loadRoutines() async {
     final version = _sessionVersion;
 

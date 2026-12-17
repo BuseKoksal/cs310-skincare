@@ -23,7 +23,7 @@ class RoutineScreen extends StatefulWidget {
 class _RoutineScreenState extends State<RoutineScreen> {
   bool isMorning = true;
 
-  // LOAD ROUTINES WHEN SCREEN OPENS
+
   @override
   void initState() {
     super.initState();
@@ -35,7 +35,7 @@ class _RoutineScreenState extends State<RoutineScreen> {
     });
   }
 
-  // GREETING
+
   String _greeting() {
     final hour = DateTime.now().hour;
 
@@ -48,7 +48,7 @@ class _RoutineScreenState extends State<RoutineScreen> {
     return 'Good evening';
   }
 
-  // REMOVE PRODUCT FROM FIRESTORE
+
   Future<void> _removeProduct(Product product) async {
     final provider = context.read<RoutineProvider>();
 
@@ -90,7 +90,7 @@ class _RoutineScreenState extends State<RoutineScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // GREETING
+
               Row(
                 children: [
                   Text(
@@ -105,7 +105,7 @@ class _RoutineScreenState extends State<RoutineScreen> {
                 ],
               ),
 
-              // PAGE TITLE
+
               const Text(
                 'My Routine',
                 style: AppTextStyles.pageTitle,
@@ -113,7 +113,7 @@ class _RoutineScreenState extends State<RoutineScreen> {
 
               const SizedBox(height: AppSpacing.md),
 
-              // MORNING AND EVENING TABS
+
               Row(
                 children: [
                   Expanded(
@@ -138,24 +138,24 @@ class _RoutineScreenState extends State<RoutineScreen> {
 
               const SizedBox(height: AppSpacing.md),
 
-              // UPDATING STATE
+
               if (provider.isUpdating)
                 const LinearProgressIndicator(
                   color: AppColors.primary,
                 ),
 
-              // ROUTINE PRODUCTS
+
               Expanded(
                 child: provider.isLoading
 
-                // LOADING STATE
+
                     ? const Center(
                   child: CircularProgressIndicator(
                     color: AppColors.primary,
                   ),
                 )
 
-                // ERROR STATE
+
                     : provider.error != null
                     ? Center(
                   child: Column(
@@ -195,7 +195,7 @@ class _RoutineScreenState extends State<RoutineScreen> {
                   ),
                 )
 
-                // EMPTY STATE
+
                     : products.isEmpty
                     ? const Center(
                   child: Text(
@@ -205,7 +205,7 @@ class _RoutineScreenState extends State<RoutineScreen> {
                   ),
                 )
 
-                // SUCCESS STATE
+
                     : ListView.builder(
                   itemCount: products.length,
                   itemBuilder: (context, index) {
@@ -223,7 +223,7 @@ class _RoutineScreenState extends State<RoutineScreen> {
 
               const SizedBox(height: AppSpacing.sm),
 
-              // ADD PRODUCT BUTTON
+
               PrimaryButton(
                 label: 'Add Product',
                 icon: Icons.add,
@@ -239,7 +239,7 @@ class _RoutineScreenState extends State<RoutineScreen> {
     );
   }
 
-  // MORNING AND EVENING TAB DESIGN
+
   Widget _routineTab(
       String label,
       IconData icon,

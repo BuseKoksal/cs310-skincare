@@ -18,7 +18,7 @@ class Product {
     required this.imageUrl,
   });
 
-  // Convert JSON/Map data into a Product object
+
   factory Product.fromMap(Map<String, dynamic> map) {
     return Product(
       id: int.tryParse(map['id']?.toString() ?? '') ?? 0,
@@ -31,7 +31,7 @@ class Product {
     );
   }
 
-  // Convert a Product object into a Map
+
   Map<String, dynamic> toMap() {
     return {
       'id': id,

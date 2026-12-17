@@ -10,7 +10,7 @@ class SkinProfileService {
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  // Get the current user's UID
+
   String _getUserId() {
     final user = _auth.currentUser;
 
@@ -21,7 +21,7 @@ class SkinProfileService {
     return user.uid;
   }
 
-  // Save skin profile to Firestore
+
   Future<void> saveProfile(SkinProfile profile) async {
     final uid = _getUserId();
 
@@ -31,7 +31,7 @@ class SkinProfileService {
     );
   }
 
-  // Load skin profile from Firestore
+
   Future<SkinProfile?> loadProfile() async {
     final uid = _getUserId();
 

@@ -31,7 +31,7 @@ class ProductProvider extends ChangeNotifier {
     'Sunscreen',
   ];
 
-  // Load products and saved category
+
   Future<void> loadProducts() async {
     _isLoading = true;
     _error = null;
@@ -49,7 +49,7 @@ class ProductProvider extends ChangeNotifier {
     }
   }
 
-  // Restore category from SharedPreferences
+
   Future<void> _loadSavedCategory() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -65,13 +65,13 @@ class ProductProvider extends ChangeNotifier {
     }
   }
 
-  // Update search query
+
   void setSearchQuery(String query) {
     _searchQuery = query;
     notifyListeners();
   }
 
-  // Update and save selected category
+
   Future<void> setCategory(String category) async {
     if (!categories.contains(category)) return;
 
@@ -87,7 +87,7 @@ class ProductProvider extends ChangeNotifier {
     }
   }
 
-  // Filter products
+
   List<Product> get filteredProducts {
     final query = _searchQuery.trim().toLowerCase();
 
