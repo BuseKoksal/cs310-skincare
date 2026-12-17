@@ -1,8 +1,9 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/routine_provider.dart';
+import '../../providers/skin_profile_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_spacing.dart';
 import '../../utils/app_text_styles.dart';
@@ -38,6 +39,11 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _loadNextTip();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<RoutineProvider>().loadRoutines();
+      context.read<SkinProfileProvider>().loadProfile();
+    });
   }
 
   Future<void> _loadNextTip() async {
@@ -62,12 +68,16 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final profile = auth.userProfile;
+    final skinProfile = context.watch<SkinProfileProvider>().profile;
+
     final displayName = (profile != null && profile.name.isNotEmpty)
         ? profile.name
         : widget.userName;
-    final skinType = profile?.skinType ?? 'Not set';
-    final concernsText = (profile != null && profile.concerns.isNotEmpty)
-        ? profile.concerns.join(', ')
+    final skinType = (skinProfile != null && skinProfile.skinType.isNotEmpty)
+        ? skinProfile.skinType
+        : 'Not set';
+    final concernsText = (skinProfile != null && skinProfile.concerns.isNotEmpty)
+        ? skinProfile.concerns.join(', ')
         : 'None selected';
 
     return Scaffold(
@@ -137,7 +147,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               _TodayRoutineCard(
-                uid: auth.uid,
                 onNavigate: widget.onNavigate,
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -173,9 +182,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       isHighlighted: true,
                       onTap: () async {
                         await Navigator.pushNamed(context, '/skin-profile');
-                        if (context.mounted) {
-                          context.read<AuthProvider>().refreshProfile();
-                        }
                       },
                     ),
                   ),
@@ -222,16 +228,19 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _TodayRoutineCard extends StatelessWidget {
-  final String? uid;
   final ValueChanged<int> onNavigate;
 
   const _TodayRoutineCard({
-    required this.uid,
     required this.onNavigate,
   });
 
   @override
   Widget build(BuildContext context) {
+    final routineProvider = context.watch<RoutineProvider>();
+    final morningProducts = routineProvider.morningProducts;
+    final eveningProducts = routineProvider.eveningProducts;
+    final total = morningProducts.length + eveningProducts.length;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -250,105 +259,90 @@ class _TodayRoutineCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          if (uid == null)
-            const Text('No user session found.', style: AppTextStyles.italicGray)
-          else
-            StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collection('users')
-                  .doc(uid)
-                  .collection('routine')
-                  .snapshots(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-
-                if (snapshot.hasError) {
-                  return const Text(
-                    'Failed to load routine. Please try again later.',
-                    style: TextStyle(color: Colors.redAccent),
-                  );
-                }
-
-                final docs = snapshot.data?.docs ?? [];
-                if (docs.isEmpty) {
-                  return Row(
+          if (routineProvider.isLoading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (routineProvider.error != null)
+            Text(
+              routineProvider.error!,
+              style: const TextStyle(color: Colors.redAccent),
+            )
+          else if (total == 0)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'No routine steps yet. Tap to build your routine.',
+                      style: AppTextStyles.italicGray,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  _ArrowActionButton(onTap: () => onNavigate(2)),
+                ],
+              )
+            else
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.wb_sunny_outlined,
+                        size: 20,
+                        color: AppColors.textDark,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      const Text(
+                        'Morning:',
+                        style: AppTextStyles.cardTitle,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          '${morningProducts.length} products',
+                          style: AppTextStyles.italicGray,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Expanded(
-                        child: Text(
-                          'No routine steps yet. Tap to build your routine.',
-                          style: AppTextStyles.italicGray,
+                      Expanded(
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.nightlight_outlined,
+                              size: 20,
+                              color: AppColors.textDark,
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            const Text(
+                              'Evening:',
+                              style: AppTextStyles.cardTitle,
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                '${eveningProducts.length} products',
+                                style: AppTextStyles.italicGray,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       _ArrowActionButton(onTap: () => onNavigate(2)),
                     ],
-                  );
-                }
-
-                final total = docs.length;
-                final completed = docs.where((d) {
-                  final data = d.data() as Map<String, dynamic>;
-                  return data['isCompleted'] == true;
-                }).length;
-
-                final nextDoc = docs.cast<QueryDocumentSnapshot?>().firstWhere(
-                      (d) => (d!.data() as Map<String, dynamic>)['isCompleted'] != true,
-                  orElse: () => null,
-                );
-                final nextName = nextDoc != null
-                    ? ((nextDoc.data() as Map<String, dynamic>)['name'] ?? 'Next step')
-                    : 'All steps completed!';
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.wb_sunny_outlined,
-                          size: 20,
-                          color: AppColors.textDark,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        const Text(
-                          'Daily Routine:',
-                          style: AppTextStyles.cardTitle,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            '$completed/$total steps done',
-                            style: AppTextStyles.italicGray,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            nextDoc != null ? 'Next: $nextName' : '$nextName',
-                            style: AppTextStyles.italicGray,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        _ArrowActionButton(onTap: () => onNavigate(2)),
-                      ],
-                    ),
-                  ],
-                );
-              },
-            ),
+                  ),
+                ],
+              ),
         ],
       ),
     );
