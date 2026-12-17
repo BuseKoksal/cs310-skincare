@@ -1,7 +1,7 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-
+import 'product_service.dart';
 import '../models/product.dart';
 
 class RoutineService {
@@ -9,6 +9,7 @@ class RoutineService {
       FirebaseFirestore.instance;
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  final ProductService _productService = ProductService();
 
 
   String _getUserId() {
@@ -68,6 +69,7 @@ class RoutineService {
   }
 
 
+
   Future<List<Product>> loadProducts(
       bool isMorning,
       ) async {
@@ -81,10 +83,19 @@ class RoutineService {
     )
         .get();
 
+    final catalog = await _productService.loadProducts();
+
+    final productsById = {
+      for (final product in catalog) product.id: product,
+    };
+
     return snapshot.docs.map((document) {
-      return Product.fromMap(document.data());
+      final savedProduct = Product.fromMap(document.data());
+
+      return productsById[savedProduct.id] ?? savedProduct;
     }).toList();
   }
+
 
 
   Future<void> removeProduct(

@@ -31,7 +31,7 @@ class RoutineProductCard extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(AppSpacing.radiusSmall),
-              child: Image.network(
+              child: Image.asset(
                 product.imageUrl,
                 width: 52,
                 height: 52,

@@ -190,7 +190,7 @@ class ProductListScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(
                         AppSpacing.radiusSmall,
                       ),
-                      child: Image.network(
+                      child: Image.asset(
                         product.imageUrl,
                         width: 55,
                         height: 55,

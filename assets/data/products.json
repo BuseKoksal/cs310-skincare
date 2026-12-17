@@ -2,65 +2,65 @@
 [
   {
     "id": 1,
-    "name": "Hydrating Cleanser",
+    "name": "Hydrating Facial Cleanser",
     "brand": "CeraVe",
     "category": "Cleanser",
     "skinType": "Dry",
-    "description": "A gentle hydrating facial cleanser.",
-    "imageUrl": "https://placehold.co/200x200/png"
+    "description": "A gentle facial cleanser with ceramides and hyaluronic acid that removes dirt and excess oil without stripping the skin.",
+    "imageUrl": "assets/images/products/cerave_hydrating_cleanser.jpg"
   },
   {
     "id": 2,
-    "name": "Niacinamide Serum",
+    "name": "Niacinamide 10% + Zinc 1%",
     "brand": "The Ordinary",
     "category": "Serum",
     "skinType": "Oily",
-    "description": "A serum for a simple skincare routine.",
-    "imageUrl": "https://placehold.co/200x200/png"
+    "description": "A water-based serum that helps improve the appearance of skin texture and excess oil.",
+    "imageUrl": "assets/images/products/ordinary_niacinamide.jpg"
   },
   {
     "id": 3,
-    "name": "Daily Moisturizer",
+    "name": "Daily Moisturizing Lotion",
     "brand": "CeraVe",
     "category": "Moisturizer",
     "skinType": "Normal",
-    "description": "A daily facial moisturizer.",
-    "imageUrl": "https://placehold.co/200x200/png"
+    "description": "A lightweight, oil-free moisturizing lotion with ceramides and hyaluronic acid that helps hydrate the skin and maintain its protective barrier.",
+    "imageUrl": "assets/images/products/cerave_daily_moisturizer.jpg"
   },
   {
     "id": 101,
-    "name": "Hydrating Serum",
+    "name": "Hyaluronic Acid 2% + B5",
     "brand": "The Ordinary",
     "category": "Serum",
     "skinType": "All",
-    "description": "A lightweight serum that keeps the skin hydrated.",
-    "imageUrl": "https://placehold.co/200x200/png"
+    "description": "A lightweight hydrating serum formulated with hyaluronic acid and vitamin B5.",
+    "imageUrl": "assets/images/products/ordinary_hyaluronic_acid.jpg"
   },
   {
     "id": 102,
-    "name": "Gentle Cleanser",
+    "name": "Gentle Skin Cleanser",
     "brand": "Cetaphil",
     "category": "Cleanser",
     "skinType": "Dry",
-    "description": "A mild cleanser for daily use.",
-    "imageUrl": "https://placehold.co/200x200/png"
+    "description": "A gentle cleanser designed to remove dirt and impurities while maintaining skin hydration.",
+    "imageUrl": "assets/images/products/cetaphil_gentle_cleanser.jpg"
   },
   {
     "id": 103,
-    "name": "SPF 50 Sunscreen",
+    "name": "Anthelios UVMune 400 SPF50+ Invisible Fluid",
     "brand": "La Roche-Posay",
     "category": "Sunscreen",
     "skinType": "All",
-    "description": "Daily sun protection for sensitive skin.",
-    "imageUrl": "https://placehold.co/200x200/png"
+    "description": "A lightweight facial sunscreen offering high UVA and UVB protection.",
+    "imageUrl": "assets/images/products/larocheposay_sunscreen.jpg"
   },
   {
     "id": 104,
-    "name": "Night Cream",
+    "name": "Skin Renewing Night Cream",
     "brand": "CeraVe",
     "category": "Moisturizer",
     "skinType": "Normal",
-    "description": "A rich cream that repairs the skin overnight.",
-    "imageUrl": "https://placehold.co/200x200/png"
+    "description": "A night cream formulated with ceramides, peptides and hyaluronic acid to support skin hydration overnight.",
+    "imageUrl": "assets/images/products/cerave_night_cream.jpg"
   }
 ]

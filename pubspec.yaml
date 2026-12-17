@@ -60,6 +60,7 @@ flutter:
   assets:
     - assets/images/
     - assets/data/products.json
+    - assets/images/products/
 
   fonts:
     - family: Poppins
