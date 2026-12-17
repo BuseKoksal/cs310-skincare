@@ -2,8 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../providers/auth_provider.dart';
 import '../../providers/routine_provider.dart';
-import '../../data/user_data.dart';
 import '../../models/product.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_spacing.dart';
@@ -75,6 +75,7 @@ class _RoutineScreenState extends State<RoutineScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<RoutineProvider>();
+    final userName = context.watch<AuthProvider>().userProfile?.name ?? 'there';
 
     final products = isMorning
         ? provider.morningProducts
@@ -94,7 +95,7 @@ class _RoutineScreenState extends State<RoutineScreen> {
               Row(
                 children: [
                   Text(
-                    '${_greeting()}, ${UserData.name}!',
+                    '${_greeting()}, $userName!',
                     style: AppTextStyles.caption,
                   ),
                   const SizedBox(width: AppSpacing.xs),
