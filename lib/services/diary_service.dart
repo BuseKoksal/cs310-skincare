@@ -6,8 +6,13 @@ import '../models/diary_entry.dart';
 class DiaryService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  // test-user until login works
-  String get userId => FirebaseAuth.instance.currentUser?.uid ?? 'test-user';
+  String get userId {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      throw Exception('No user is signed in');
+    }
+    return user.uid;
+  }
 
   CollectionReference<Map<String, dynamic>> get _diaryRef {
     return _db.collection('users').doc(userId).collection('diary');
