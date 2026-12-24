@@ -12,11 +12,17 @@ class DiaryEntry {
   });
 
   factory DiaryEntry.fromMap(String id, Map<String, dynamic> map) {
+    final date = map['date'];
+    final rating = map['rating'];
+    final note = map['note'];
+
     return DiaryEntry(
       id: id,
-      date: DateTime.tryParse(map['date'] ?? '') ?? DateTime.now(),
-      rating: map['rating'] ?? 0,
-      note: map['note'] ?? '',
+      date: date is String
+          ? DateTime.tryParse(date) ?? DateTime.now()
+          : DateTime.now(),
+      rating: rating is int ? rating : int.tryParse('$rating') ?? 0,
+      note: note is String ? note : '',
     );
   }
 
