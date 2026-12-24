@@ -4,7 +4,9 @@ import '../models/diary_entry.dart';
 import '../services/diary_service.dart';
 
 class DiaryProvider extends ChangeNotifier {
-  final DiaryService _service = DiaryService();
+  final DiaryService _service;
+
+  DiaryProvider({DiaryService? service}) : _service = service ?? DiaryService();
 
   List<DiaryEntry> _entries = [];
   bool _isLoading = false;
